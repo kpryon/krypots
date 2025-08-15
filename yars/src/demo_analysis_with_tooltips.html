@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reddit User Analysis - Demo</title>
+    
+        <style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+                line-height: 1.6;
+                color: #333;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+                background: #f5f5f5;
+            }
+            
+            .container {
+                background: white;
+                padding: 30px;
+                border-radius: 10px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            }
+            
+            h1, h2, h3 {
+                color: #444;
+            }
+            
+            h1 {
+                color: #ff4500;
+                border-bottom: 2px solid #ff4500;
+                padding-bottom: 10px;
+            }
+            
+            .post-reference {
+                position: relative;
+                display: inline-block;
+                margin: 0 3px;
+            }
+            
+            .post-circle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 22px;
+                height: 22px;
+                background: #ff4500;
+                color: white;
+                border-radius: 50%;
+                font-size: 12px;
+                font-weight: bold;
+                cursor: pointer;
+                text-decoration: none;
+                transition: all 0.3s ease;
+                vertical-align: middle;
+            }
+            
+            .post-circle:hover {
+                background: #ff6832;
+                transform: scale(1.1);
+            }
+            
+            .tooltip {
+                visibility: hidden;
+                position: absolute;
+                bottom: 125%;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 320px;
+                background: #2c2c2c;
+                color: white;
+                padding: 15px;
+                border-radius: 8px;
+                font-size: 14px;
+                z-index: 1000;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                opacity: 0;
+                transition: opacity 0.3s;
+                pointer-events: none;
+            }
+            
+            .tooltip::after {
+                content: "";
+                position: absolute;
+                top: 100%;
+                left: 50%;
+                margin-left: -6px;
+                border-width: 6px;
+                border-style: solid;
+                border-color: #2c2c2c transparent transparent transparent;
+            }
+            
+            .post-reference:hover .tooltip {
+                visibility: visible;
+                opacity: 1;
+            }
+            
+            .tooltip-title {
+                font-weight: bold;
+                color: #ff9966;
+                margin-bottom: 10px;
+                padding-bottom: 8px;
+                border-bottom: 1px solid #444;
+                font-size: 15px;
+            }
+            
+            .tooltip-meta {
+                font-size: 12px;
+                color: #bbb;
+                margin-bottom: 8px;
+            }
+            
+            .tooltip-meta .subreddit {
+                color: #ff9966;
+                font-weight: 500;
+            }
+            
+            .tooltip-content {
+                margin-top: 10px;
+                line-height: 1.4;
+                color: #e0e0e0;
+                font-size: 13px;
+            }
+            
+            .tooltip-link {
+                color: #66b3ff;
+                text-decoration: none;
+                font-size: 12px;
+                margin-top: 10px;
+                display: inline-block;
+                font-weight: 500;
+            }
+            
+            .tooltip-link:hover {
+                color: #99ccff;
+                text-decoration: underline;
+            }
+            
+            p {
+                margin: 15px 0;
+                text-align: justify;
+            }
+            
+            .timestamp {
+                color: #999;
+                font-size: 12px;
+                text-align: right;
+                margin-top: 30px;
+                padding-top: 20px;
+                border-top: 1px solid #eee;
+            }
+            
+            /* Dark mode support */
+            @media (prefers-color-scheme: dark) {
+                body {
+                    background: #1a1a1a;
+                    color: #e0e0e0;
+                }
+                
+                .container {
+                    background: #2c2c2c;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+                }
+                
+                h1, h2, h3 {
+                    color: #e0e0e0;
+                }
+                
+                .tooltip {
+                    background: #1a1a1a;
+                    border: 1px solid #444;
+                }
+                
+                .tooltip::after {
+                    border-color: #1a1a1a transparent transparent transparent;
+                }
+            }
+        </style>
+        
+</head>
+<body>
+    <div class="container">
+        
+<h1>Reddit User Analysis Report</h1><h2>1. Personality Traits</h2><p>The user exhibits strong analytical thinking and problem-solving abilities. They demonstrate patience when explaining complex topics (Post 1, Post 3) and show genuine interest in helping others understand technical concepts (Post 5, Post 7). Their responses indicate a methodical approach to debugging 
+        <span class="post-reference">
+            <a href="https://reddit.com/r/MachineLearning/comments/post9" target="_blank" class="post-circle" title="Click to view post">9</a>
+            <div class="tooltip">
+                <div class="tooltip-title">Git workflow best practices</div>
+                <div class="tooltip-meta">
+                    <span class="subreddit">r/MachineLearning</span> • 
+                    2024-01-10 19:30 • 
+                    Score: 28
+                </div>
+                <div class="tooltip-content">This is a detailed response about git workflow best practices. The user provides helpful insights and practical examples to illustrate the concepts...</div>
+                <a href="https://reddit.com/r/MachineLearning/comments/post9" target="_blank" class="tooltip-link">View on Reddit →</a>
+            </div>
+        </span>
+         and a preference for evidence-based solutions (Post 11, Post 12).</p><h2>2. Interests &amp; Passions</h2><p>Based on their activity, the user&#x27;s primary interests include:</p><ul><li><strong>Programming &amp; Development</strong>: Active in Python (Post 2, Post 4) and JavaScript 
+        <span class="post-reference">
+            <a href="https://reddit.com/r/opensource/comments/post6" target="_blank" class="post-circle" title="Click to view post">6</a>
+            <div class="tooltip">
+                <div class="tooltip-title">Database optimization techniques</div>
+                <div class="tooltip-meta">
+                    <span class="subreddit">r/opensource</span> • 
+                    2024-01-07 16:30 • 
+                    Score: 22
+                </div>
+                <div class="tooltip-content">This is a detailed response about database optimization techniques. The user provides helpful insights and practical examples to illustrate the concepts...</div>
+                <a href="https://reddit.com/r/opensource/comments/post6" target="_blank" class="tooltip-link">View on Reddit →</a>
+            </div>
+        </span>
+         communities</li>
+<li><strong>Data Science &amp; ML</strong>: Engages in machine learning discussions (Post 8, Post 10)</li>
+<li><strong>Open Source</strong>: Contributes to open source projects (Post 13, Post 14)</li>
+<li><strong>Technology News</strong>: Follows and discusses latest tech trends (Post 15, Post 16)</li>
+</ul>
+<h2>3. Communication Style</h2><p>The user maintains a professional and educational tone throughout their interactions. Key characteristics include:</p><ul><li>Provides detailed explanations with examples (Post 17, Post 18)</li>
+<li>Uses code snippets to illustrate points 
+        <span class="post-reference">
+            <a href="https://reddit.com/r/programming/comments/post19" target="_blank" class="post-circle" title="Click to view post">19</a>
+            <div class="tooltip">
+                <div class="tooltip-title">Refactoring patterns</div>
+                <div class="tooltip-meta">
+                    <span class="subreddit">r/programming</span> • 
+                    2024-01-20 15:30 • 
+                    Score: 48
+                </div>
+                <div class="tooltip-content">This is a detailed response about refactoring patterns. The user provides helpful insights and practical examples to illustrate the concepts...</div>
+                <a href="https://reddit.com/r/programming/comments/post19" target="_blank" class="tooltip-link">View on Reddit →</a>
+            </div>
+        </span>
+        </li>
+<li>Offers constructive feedback (Post 20, Post 21)</li>
+<li>Asks clarifying questions before providing solutions 
+        <span class="post-reference">
+            <a href="https://reddit.com/r/datascience/comments/post22" target="_blank" class="post-circle" title="Click to view post">22</a>
+            <div class="tooltip">
+                <div class="tooltip-title">Framework comparisons</div>
+                <div class="tooltip-meta">
+                    <span class="subreddit">r/datascience</span> • 
+                    2024-01-23 18:30 • 
+                    Score: 54
+                </div>
+                <div class="tooltip-content">This is a detailed response about framework comparisons. The user provides helpful insights and practical examples to illustrate the concepts...</div>
+                <a href="https://reddit.com/r/datascience/comments/post22" target="_blank" class="tooltip-link">View on Reddit →</a>
+            </div>
+        </span>
+        </li>
+</ul>
+<h2>4. Social Behavior</h2><p>The user is collaborative and community-oriented:</p><ul><li>Actively helps beginners with patience (Post 23, Post 24)</li>
+<li>Engages in thoughtful technical discussions (Post 25, Post 26)</li>
+<li>Shares useful resources and documentation 
+        <span class="post-reference">
+            <a href="https://reddit.com/r/opensource/comments/post27" target="_blank" class="post-circle" title="Click to view post">27</a>
+            <div class="tooltip">
+                <div class="tooltip-title">Logging best practices</div>
+                <div class="tooltip-meta">
+                    <span class="subreddit">r/opensource</span> • 
+                    2024-01-28 23:30 • 
+                    Score: 64
+                </div>
+                <div class="tooltip-content">This is a detailed response about logging best practices. The user provides helpful insights and practical examples to illustrate the concepts...</div>
+                <a href="https://reddit.com/r/opensource/comments/post27" target="_blank" class="tooltip-link">View on Reddit →</a>
+            </div>
+        </span>
+        </li>
+<li>Acknowledges when they don&#x27;t know something 
+        <span class="post-reference">
+            <a href="https://reddit.com/r/Python/comments/post28" target="_blank" class="post-circle" title="Click to view post">28</a>
+            <div class="tooltip">
+                <div class="tooltip-title">Code organization tips</div>
+                <div class="tooltip-meta">
+                    <span class="subreddit">r/Python</span> • 
+                    2024-01-01 10:30 • 
+                    Score: 66
+                </div>
+                <div class="tooltip-content">This is a detailed response about code organization tips. The user provides helpful insights and practical examples to illustrate the concepts...</div>
+                <a href="https://reddit.com/r/Python/comments/post28" target="_blank" class="tooltip-link">View on Reddit →</a>
+            </div>
+        </span>
+        </li>
+</ul>
+<h2>5. Recurring Themes</h2><p>Several patterns emerge from the user&#x27;s activity:</p><ul><li><strong>Best Practices Advocacy</strong>: Consistently promotes clean code and proper documentation (Post 29, Post 30)</li>
+<li><strong>Learning Mindset</strong>: Shows continuous learning and curiosity (Post 31, Post 32)</li>
+<li><strong>Problem-Solving Focus</strong>: Systematic approach to debugging and optimization (Post 33, Post 34)</li>
+<li><strong>Community Building</strong>: Encourages positive discussions and knowledge sharing 
+        <span class="post-reference">
+            <a href="https://reddit.com/r/Python/comments/post35" target="_blank" class="post-circle" title="Click to view post">35</a>
+            <div class="tooltip">
+                <div class="tooltip-title">Tool recommendations</div>
+                <div class="tooltip-meta">
+                    <span class="subreddit">r/Python</span> • 
+                    2024-01-08 17:30 • 
+                    Score: 80
+                </div>
+                <div class="tooltip-content">This is a detailed response about tool recommendations. The user provides helpful insights and practical examples to illustrate the concepts...</div>
+                <a href="https://reddit.com/r/Python/comments/post35" target="_blank" class="tooltip-link">View on Reddit →</a>
+            </div>
+        </span>
+        </li>
+</ul>
+<h2>Summary</h2><p>This user is a valuable community member who combines technical expertise with strong communication skills. They contribute meaningfully to discussions while maintaining a helpful and professional demeanor throughout their interactions.</p>
+        <div class="timestamp">Generated: 2025-08-13 17:15:16</div>
+    </div>
+</body>
+</html>

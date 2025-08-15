@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Streaming</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <h1>Test Streaming Chat</h1>
+    <div id="output" style="border: 1px solid #ccc; padding: 10px; min-height: 200px; white-space: pre-wrap;"></div>
+    <br>
+    <input type="text" id="query" value="What are the main themes in these posts?" style="width: 400px;">
+    <br><br>
+    <button onclick="testNonStreaming()">Test Non-Streaming</button>
+    <button onclick="testStreaming()">Test Streaming</button>
+    
+    <script>
+        function testNonStreaming() {
+            const query = document.getElementById('query').value;
+            const output = document.getElementById('output');
+            output.innerHTML = 'Testing non-streaming...';
+            
+            fetch('/api/ai/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    query: query,
+                    session_id: 'test'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    output.innerHTML = marked.parse(data.answer);
+                } else {
+                    output.innerHTML = 'Error: ' + data.error;
+                }
+            })
+            .catch(error => {
+                output.innerHTML = 'Error: ' + error;
+            });
+        }
+        
+        function testStreaming() {
+            const query = document.getElementById('query').value;
+            const output = document.getElementById('output');
+            output.innerHTML = 'Testing streaming...';
+            
+            const eventSource = new EventSource('/api/ai/chat/stream?query=' + encodeURIComponent(query) + '&session_id=test');
+            
+            let fullResponse = '';
+            
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                
+                if (data.success) {
+                    if (!data.done) {
+                        fullResponse += data.chunk;
+                        output.innerHTML = marked.parse(fullResponse);
+                    } else {
+                        eventSource.close();
+                        output.innerHTML = marked.parse(fullResponse) + '\n\n[Streaming complete]';
+                    }
+                } else {
+                    eventSource.close();
+                    output.innerHTML = 'Error: ' + data.error;
+                }
+            };
+            
+            eventSource.onerror = function(error) {
+                eventSource.close();
+                output.innerHTML += '\n\n[EventSource error - check console]';
+                console.error('EventSource error:', error);
+            };
+        }
+    </script>
+</body>
+</html>

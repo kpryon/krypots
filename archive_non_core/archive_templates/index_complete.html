@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reddit Scraper & AI Analysis Tool</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* Additional AI Chat Styles */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+        .tab {
+            padding: 10px 20px;
+            background: #f5f5f5;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: #ff4500;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* AI Chat Styles */
+        .ai-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+        }
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .chat-message.user {
+            background: #e3f2fd;
+            margin-left: 20%;
+            text-align: right;
+        }
+        .chat-message.assistant {
+            background: white;
+            margin-right: 20%;
+            border: 1px solid #e0e0e0;
+        }
+        .chat-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .ai-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .ai-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .ai-btn.primary {
+            background: #ff4500;
+            color: white;
+        }
+        .ai-btn.secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+        .ai-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .ai-status {
+            padding: 10px;
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .ai-status.show {
+            display: block;
+        }
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .export-btn {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .export-btn:hover {
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Reddit-style header with logo and disclaimer -->
+    <div style="background: #FF4500; padding: 8px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 20px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <!-- Reddit Logo SVG -->
+                <svg style="width: 32px; height: 32px; fill: white;" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <g>
+                        <circle fill="white" cx="10" cy="10" r="10"></circle>
+                        <path fill="#FF4500" d="M16.67,10A1.46,1.46,0,0,0,14.2,9a7.12,7.12,0,0,0-3.85-1.23L11,4.65,13.14,5.1a1,1,0,1,0,.13-0.61L10.82,4a0.31,0.31,0,0,0-.37.24L9.71,7.71a7.14,7.14,0,0,0-3.9,1.23A1.46,1.46,0,1,0,4.2,11.33a2.87,2.87,0,0,0,0,.44c0,2.24,2.61,4.06,5.83,4.06s5.83-1.82,5.83-4.06a2.87,2.87,0,0,0,0-.44A1.46,1.46,0,0,0,16.67,10Zm-10,1a1,1,0,1,1,1,1A1,1,0,0,1,6.67,11Zm5.81,2.75a3.84,3.84,0,0,1-2.47.77,3.84,3.84,0,0,1-2.47-.77,0.27,0.27,0,0,1,.38-0.38A3.27,3.27,0,0,0,10,14a3.28,3.28,0,0,0,2.09-.61A0.27,0.27,0,1,1,12.48,13.79Zm-0.18-1.71a1,1,0,1,1,1-1A1,1,0,0,1,12.29,12.08Z"></path>
+                    </g>
+                </svg>
+                <span style="color: white; font-size: 18px; font-weight: 600;">Reddit Data Analyzer</span>
+            </div>
+            <div style="color: rgba(255,255,255,0.9); font-size: 12px; text-align: right;">
+                <div>For educational and research purposes only</div>
+                <div style="font-size: 11px; opacity: 0.8;">Please respect Reddit's ToS and API guidelines</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container" style="margin-top: 0;">
+        <header style="padding-top: 20px;">
+            <h1>Reddit Scraper & AI Analysis Tool</h1>
+            <p>Extract Reddit data and analyze content with GPT-5 AI</p>
+        </header>
+
+        <!-- Tabs for switching between Scraper and AI -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('scraper')">Scraper</button>
+            <button class="tab" onclick="switchTab('ai')">AI Assistant</button>
+            <button class="tab" onclick="switchTab('export')">Export Data</button>
+        </div>
+
+        <!-- Scraper Tab -->
+        <div id="scraper-tab" class="tab-content active">
+            <div class="main-content">
+                <!-- Configuration Panel -->
+                <div class="config-panel">
+                    <h2>Configuration</h2>
+                    
+                    <!-- Source Selection -->
+                    <div class="config-section">
+                        <h3>Source Type</h3>
+                        <div class="radio-group">
+                            <label>
+                                <input type="radio" name="source_type" value="subreddit" checked>
+                                <span>Subreddit</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="source_type" value="user">
+                                <span>User Profile</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="source_type" value="search">
+                                <span>Search Query</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Source Input -->
+                    <div class="config-section">
+                        <h3>Source</h3>
+                        <div id="source-input-section">
+                            <input type="text" id="source" placeholder="e.g., AskReddit" value="KryptosK4" class="input-field">
+                            <div id="search-options" style="display: none;">
+                                <input type="text" id="search-query" placeholder="Enter search query" class="input-field" style="margin-top: 12px;">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="search-in-subreddit">
+                                    <span>Search within subreddit only</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Post Categories (for subreddit) -->
+                    <div class="config-section" id="category-section">
+                        <h3>Categories</h3>
+                        <div class="checkbox-group">
+                            <label>
+                                <input type="checkbox" name="category" value="hot" checked>
+                                <span>Hot</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" name="category" value="top">
+                                <span>Top</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" name="category" value="new">
+                                <span>New</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Time Filter -->
+                    <div class="config-section" id="time-filter-section">
+                        <h3>Time Filter</h3>
+                        <select id="time-filter" class="select-field">
+                            <option value="hour">Past Hour</option>
+                            <option value="day">Past 24 Hours</option>
+                            <option value="week">Past Week</option>
+                            <option value="month">Past Month</option>
+                            <option value="year">Past Year</option>
+                            <option value="all" selected>All Time</option>
+                        </select>
+                    </div>
+
+                    <!-- Scraping Options -->
+                    <div class="config-section">
+                        <h3>Options</h3>
+                        <div class="input-group">
+                            <label>Number of Posts</label>
+                            <input type="number" id="limit" min="1" max="1000" value="25" class="input-field">
+                        </div>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="fetch-comments" checked>
+                            <span>Fetch all comments and replies</span>
+                        </label>
+                    </div>
+
+                    <!-- Output Format -->
+                    <div class="config-section">
+                        <h3>Output Format</h3>
+                        <div class="checkbox-group">
+                            <label>
+                                <input type="checkbox" name="output-format" value="html" checked>
+                                <span>HTML</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" name="output-format" value="json">
+                                <span>JSON</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" name="output-format" value="txt">
+                                <span>Text</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options -->
+                    <div class="config-section">
+                        <details>
+                            <summary><h3 style="display: inline;">Advanced Options</h3></summary>
+                            <div class="advanced-options">
+                                <div class="input-group">
+                                    <label>Min Score</label>
+                                    <input type="number" id="min-score" placeholder="0" class="input-field">
+                                </div>
+                                <div class="input-group">
+                                    <label>Min Comments</label>
+                                    <input type="number" id="min-comments" placeholder="0" class="input-field">
+                                </div>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="include-deleted">
+                                    <span>Include deleted/removed content</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="save-images">
+                                    <span>Download embedded images</span>
+                                </label>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="button-group">
+                        <button id="test-btn" class="btn btn-secondary">
+                            Test Configuration
+                        </button>
+                        <button id="start-btn" class="btn btn-primary">
+                            Start Scraping
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status Panel -->
+                <div class="status-panel">
+                    <h2>Status</h2>
+                    
+                    <!-- Test Results -->
+                    <div id="test-results" class="status-section" style="display: none;">
+                        <h3>Test Results</h3>
+                        <div class="test-content"></div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div id="progress-section" class="status-section" style="display: none;">
+                        <h3>Progress</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-bar"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span id="progress-text">0 / 0</span>
+                            <span id="progress-percentage">0%</span>
+                        </div>
+                        <div id="current-task" class="current-task"></div>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div id="stats-section" class="status-section" style="display: none;">
+                        <h3>Statistics</h3>
+                        <div class="stats-grid">
+                            <div class="stat">
+                                <span class="stat-label">Posts Fetched</span>
+                                <span class="stat-value" id="stat-posts">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Comments Fetched</span>
+                                <span class="stat-value" id="stat-comments">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Failed</span>
+                                <span class="stat-value" id="stat-failed">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Time Elapsed</span>
+                                <span class="stat-value" id="stat-time">0s</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Log Messages -->
+                    <div id="log-section" class="status-section">
+                        <h3>Activity Log</h3>
+                        <div id="log-messages" class="log-container">
+                            <div class="log-entry">Ready to start scraping</div>
+                        </div>
+                    </div>
+
+                    <!-- Download Section -->
+                    <div id="download-section" class="status-section" style="display: none;">
+                        <h3>Complete</h3>
+                        <button id="download-btn" class="btn btn-success btn-large">
+                            Download Results (ZIP)
+                        </button>
+                        <button onclick="loadDataToAI()" class="btn btn-primary" style="margin-left: 10px;">
+                            Load into AI Assistant
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Presets Section -->
+            <div class="presets-section">
+                <h3>Presets</h3>
+                <div class="preset-buttons">
+                    <button class="preset-btn" data-preset="quick-sample">
+                        Quick Sample
+                    </button>
+                    <button class="preset-btn" data-preset="top-posts">
+                        Top Posts
+                    </button>
+                    <button class="preset-btn" data-preset="full-archive">
+                        Full Archive
+                    </button>
+                    <button class="preset-btn" data-preset="search-mode">
+                        Search Mode
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant Tab -->
+        <div id="ai-tab" class="tab-content">
+            <div class="ai-panel">
+                <h2>AI Assistant for Reddit Analysis</h2>
+                
+                <!-- AI Status -->
+                <div id="ai-status" class="ai-status">
+                    <strong>Status:</strong> <span id="ai-status-text">No data loaded</span>
+                </div>
+
+                <!-- AI Controls -->
+                <div class="ai-controls">
+                    <button onclick="loadExistingData()" class="ai-btn secondary">Load Recent Data</button>
+                    <button onclick="analyzeThemes()" class="ai-btn secondary">Analyze Themes</button>
+                    <button onclick="findPatterns()" class="ai-btn secondary">Find Patterns</button>
+                    <button onclick="generateReport()" class="ai-btn primary">Generate Report</button>
+                </div>
+
+                <!-- Chat Container -->
+                <div class="chat-container" id="chat-container">
+                    <div class="chat-message assistant">
+                        Hello! I'm powered by GPT-5, ready to analyze Reddit content. 
+                        Just start typing your question and I'll automatically load the most recent data if needed.
+                        You can ask me about trends, sentiment, key discussions, patterns, or any insights from the posts and comments!
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="chat-input-group">
+                    <input type="text" id="chat-input" class="chat-input" 
+                           placeholder="Ask a question about the Reddit data..." 
+                           onkeypress="if(event.key==='Enter') sendChat()">
+                    <button onclick="sendChat()" class="btn btn-primary">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Tab -->
+        <div id="export-tab" class="tab-content">
+            <div class="ai-panel">
+                <h2>Export Data</h2>
+                
+                <div class="config-section">
+                    <h3>Select Data Source</h3>
+                    <input type="text" id="export-source" placeholder="Path to scraped data folder" class="input-field">
+                    <button onclick="browseDataFolders()" class="btn btn-secondary" style="margin-top: 10px">Browse Available Data</button>
+                </div>
+
+                <div class="config-section">
+                    <h3>Export Formats</h3>
+                    <div class="export-options">
+                        <button onclick="exportData('txt')" class="export-btn">Export as TXT</button>
+                        <button onclick="exportData('json')" class="export-btn">Export as JSON</button>
+                        <button onclick="exportData('html')" class="export-btn">Export as HTML</button>
+                        <button onclick="exportData('pdf')" class="export-btn">Export as PDF</button>
+                        <button onclick="exportData('docx')" class="export-btn">Export as Word</button>
+                    </div>
+                </div>
+
+                <div id="export-results" class="status-section" style="display: none; margin-top: 20px;">
+                    <h3>Export Complete</h3>
+                    <a id="export-download-link" href="#" class="btn btn-success">Download File</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        // AI Assistant functionality
+        let currentDataPath = null;
+        let sessionId = 'session_' + Date.now();
+        let aiDataLoaded = false;
+        
+        // Check AI status on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            checkAIStatus();
+        });
+        
+        function checkAIStatus() {
+            fetch('/api/ai/status')
+            .then(response => response.json())
+            .then(data => {
+                if (data.has_data) {
+                    aiDataLoaded = true;
+                    document.getElementById('ai-status').classList.add('show');
+                    document.getElementById('ai-status-text').textContent = 
+                        `Loaded ${data.posts_loaded} posts from ${data.last_data_path || 'previous session'}`;
+                } else {
+                    // Try to auto-load if there's data available
+                    if (data.last_data_path) {
+                        loadAIData(null);  // Will use the last path
+                    }
+                }
+            });
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function loadDataToAI() {
+            // Load the most recent data automatically
+            loadAIData(null);  // Will use server's last scraped path
+            // Switch to AI tab
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('ai-tab').classList.add('active');
+            document.querySelector('.tab[onclick*="ai"]').classList.add('active');
+        }
+
+        function loadExistingData() {
+            // First try to load the most recent data automatically
+            if (!aiDataLoaded) {
+                addChatMessage('assistant', 'Loading the most recent scraped data...');
+                loadAIData(null);  // Will use server's auto-detection
+            } else {
+                addChatMessage('assistant', 'Data is already loaded. You can start asking questions!');
+            }
+        }
+
+        function loadAIData(path) {
+            currentDataPath = path;
+            
+            fetch('/api/ai/load', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({path: path})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    aiDataLoaded = true;
+                    document.getElementById('ai-status').classList.add('show');
+                    document.getElementById('ai-status-text').textContent = 
+                        `Loaded ${data.posts_loaded} posts`;
+                    addChatMessage('assistant', `Successfully loaded ${data.posts_loaded} posts! ${data.summary}\n\nYou can now ask me questions about the Kryptos K4 discussions, theories, and attempts to solve the puzzle.`);
+                    currentDataPath = data.data_path;
+                } else {
+                    if (data.error === 'No scraped data found') {
+                        addChatMessage('assistant', 'No scraped data found yet. Please run the scraper first to collect some Reddit posts.');
+                    } else {
+                        addChatMessage('assistant', 'Error loading data: ' + data.error);
+                    }
+                }
+            });
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const query = input.value.trim();
+            
+            if (!query) return;
+            
+            // Auto-load data if not loaded
+            if (!aiDataLoaded) {
+                addChatMessage('user', query);
+                addChatMessage('assistant', 'Loading data first...');
+                loadAIData(null);
+                // Retry the chat after a delay
+                setTimeout(() => {
+                    // Remove the loading message
+                    const messages = document.querySelectorAll('.chat-message');
+                    if (messages[messages.length - 1].textContent === 'Loading data first...') {
+                        messages[messages.length - 1].remove();
+                    }
+                    // Resend the chat
+                    sendChatActual(query);
+                }, 2000);
+                input.value = '';
+                return;
+            }
+            
+            addChatMessage('user', query);
+            input.value = '';
+            sendChatActual(query);
+        }
+        
+        function sendChatActual(query) {
+            // Create message container for streaming
+            const container = document.getElementById('chat-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message assistant';
+            messageDiv.innerHTML = '<span style="color: #999;">🤔 Thinking...</span>';
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+            
+            // Try streaming first, with fallback to non-streaming
+            try {
+                // Use EventSource for streaming
+                const params = new URLSearchParams({
+                    query: query,
+                    session_id: sessionId
+                });
+                const eventSource = new EventSource('/api/ai/chat/stream?' + params.toString());
+                
+                let fullResponse = '';
+                let hasStarted = false;
+                
+                eventSource.onmessage = function(event) {
+                    try {
+                        const data = JSON.parse(event.data);
+                        
+                        if (data.success) {
+                            if (!hasStarted) {
+                                messageDiv.innerHTML = '';  // Clear thinking message
+                                hasStarted = true;
+                            }
+                            
+                            if (!data.done) {
+                                fullResponse += data.chunk;
+                                // Render markdown as we stream
+                                if (typeof marked !== 'undefined') {
+                                    messageDiv.innerHTML = marked.parse(fullResponse);
+                                } else {
+                                    messageDiv.textContent = fullResponse;
+                                }
+                                container.scrollTop = container.scrollHeight;
+                            } else {
+                                // Streaming complete
+                                eventSource.close();
+                                // Final render with complete markdown
+                                if (typeof marked !== 'undefined') {
+                                    messageDiv.innerHTML = marked.parse(fullResponse || data.full_response || '');
+                                } else {
+                                    messageDiv.textContent = fullResponse || data.full_response || '';
+                                }
+                                
+                                // Store in chat history
+                                if (!chat_histories[sessionId]) {
+                                    chat_histories[sessionId] = [];
+                                }
+                                chat_histories[sessionId].push({
+                                    role: 'assistant',
+                                    content: fullResponse || data.full_response || '',
+                                    timestamp: new Date().toISOString()
+                                });
+                            }
+                        } else {
+                            eventSource.close();
+                            messageDiv.innerHTML = '<span style="color: red;">Error: ' + (data.error || 'Unknown error') + '</span>';
+                        }
+                    } catch (e) {
+                        console.error('Error parsing streaming response:', e);
+                        eventSource.close();
+                        sendChatNonStreaming(query, messageDiv);
+                    }
+                };
+                
+                eventSource.onerror = function(error) {
+                    console.log('EventSource error, falling back to non-streaming');
+                    eventSource.close();
+                    // Fallback to non-streaming if streaming fails
+                    sendChatNonStreaming(query, messageDiv);
+                };
+                
+                // Timeout fallback
+                setTimeout(() => {
+                    if (!hasStarted) {
+                        console.log('Streaming timeout, falling back to non-streaming');
+                        eventSource.close();
+                        sendChatNonStreaming(query, messageDiv);
+                    }
+                }, 5000);
+                
+            } catch (e) {
+                console.error('Error setting up streaming:', e);
+                // Fallback to non-streaming
+                sendChatNonStreaming(query, messageDiv);
+            }
+        }
+        
+        function sendChatNonStreaming(query, messageDiv) {
+            // Fallback non-streaming version
+            if (!messageDiv) {
+                const container = document.getElementById('chat-container');
+                messageDiv = document.createElement('div');
+                messageDiv.className = 'chat-message assistant';
+                messageDiv.innerHTML = '<span style="color: #999;">Processing...</span>';
+                container.appendChild(messageDiv);
+            } else {
+                messageDiv.innerHTML = '<span style="color: #999;">Processing (non-streaming mode)...</span>';
+            }
+            
+            fetch('/api/ai/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    query: query,
+                    session_id: sessionId
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Render the response with markdown
+                    if (typeof marked !== 'undefined') {
+                        messageDiv.innerHTML = marked.parse(data.answer);
+                    } else {
+                        messageDiv.textContent = data.answer;
+                    }
+                    
+                    // Store in chat history
+                    if (!chat_histories[sessionId]) {
+                        chat_histories[sessionId] = [];
+                    }
+                    chat_histories[sessionId].push({
+                        role: 'assistant',
+                        content: data.answer,
+                        timestamp: new Date().toISOString()
+                    });
+                } else {
+                    messageDiv.innerHTML = '<span style="color: red;">Error: ' + (data.error || 'Unknown error') + '</span>';
+                }
+            })
+            .catch(error => {
+                console.error('Error in non-streaming chat:', error);
+                messageDiv.innerHTML = '<span style="color: red;">Error: Failed to get response. Please try again.</span>';
+            });
+        }
+
+        function addChatMessage(role, content) {
+            const container = document.getElementById('chat-container');
+            const message = document.createElement('div');
+            message.className = `chat-message ${role}`;
+            // Render markdown for assistant messages, plain text for user
+            if (role === 'assistant' && typeof marked !== 'undefined') {
+                message.innerHTML = marked.parse(content);
+            } else {
+                message.textContent = content;
+            }
+            container.appendChild(message);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // Define chat_histories if not defined
+        let chat_histories = {};
+
+        function analyzeThemes() {
+            runAnalysis('themes', 'Analyzing main themes and theories...');
+        }
+
+        function findPatterns() {
+            runAnalysis('patterns', 'Finding patterns and connections...');
+        }
+
+        function runAnalysis(type, loadingMessage) {
+            addChatMessage('assistant', loadingMessage);
+            
+            fetch('/api/ai/analyze', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({type: type})
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove loading message
+                const messages = document.querySelectorAll('.chat-message');
+                messages[messages.length - 1].remove();
+                
+                if (data.success) {
+                    addChatMessage('assistant', data.answer);
+                } else {
+                    addChatMessage('assistant', 'Error: ' + data.error);
+                }
+            });
+        }
+
+        function generateReport() {
+            const format = prompt('Enter report format (html, markdown, or text):', 'html');
+            if (!format) return;
+            
+            addChatMessage('assistant', 'Generating comprehensive report...');
+            
+            fetch('/api/ai/report', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({format: format})
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove loading message
+                const messages = document.querySelectorAll('.chat-message');
+                messages[messages.length - 1].remove();
+                
+                if (data.success) {
+                    addChatMessage('assistant', `Report generated! Download: ${data.file_path}`);
+                    // Open download link
+                    window.open(data.download_url, '_blank');
+                } else {
+                    addChatMessage('assistant', 'Error: ' + data.error);
+                }
+            });
+        }
+
+        function exportData(format) {
+            const sourcePath = document.getElementById('export-source').value || currentDataPath;
+            
+            if (!sourcePath) {
+                alert('Please specify a data source path first');
+                return;
+            }
+            
+            fetch('/api/export', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    source_path: sourcePath,
+                    format: format
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('export-results').style.display = 'block';
+                    document.getElementById('export-download-link').href = data.download_url;
+                    alert(`Export complete! File saved to: ${data.export_file}`);
+                } else {
+                    alert('Export error: ' + data.error);
+                }
+            });
+        }
+
+        function browseDataFolders() {
+            // This would ideally list available data folders
+            alert('Available data folders are in: scraper_output/\nExample: scraper_output/KryptosK4_20240101_120000\n\nAlso try: archived_scripts/kryptosk4_archive (pre-scraped data)');
+        }
+    </script>
+</body>
+</html>

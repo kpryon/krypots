@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reddit Scraper</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Reddit Data Extractor</h1>
+            <p>Professional Reddit data collection and archiving tool</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Configuration Panel -->
+            <div class="config-panel">
+                <h2>Configuration</h2>
+                
+                <!-- Source Selection -->
+                <div class="config-section">
+                    <h3>Data Source</h3>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="source_type" value="subreddit" checked>
+                            <span>Subreddit</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="source_type" value="user">
+                            <span>User</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="source_type" value="search">
+                            <span>Search</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Source Input -->
+                <div class="config-section">
+                    <h3>Target</h3>
+                    <div id="source-input-section">
+                        <input type="text" id="source" placeholder="Enter subreddit name (e.g., AskReddit)" class="input-field">
+                        <div id="search-options" style="display: none;">
+                            <input type="text" id="search-query" placeholder="Enter search query" class="input-field" style="margin-top: 12px;">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="search-in-subreddit">
+                                <span>Search within subreddit only</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post Categories (for subreddit) -->
+                <div class="config-section" id="category-section">
+                    <h3>Categories</h3>
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" name="category" value="hot" checked>
+                            <span>Hot</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="category" value="top">
+                            <span>Top</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="category" value="new">
+                            <span>New</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Time Filter -->
+                <div class="config-section" id="time-filter-section">
+                    <h3>Time Filter</h3>
+                    <select id="time-filter" class="select-field">
+                        <option value="hour">Past Hour</option>
+                        <option value="day">Past 24 Hours</option>
+                        <option value="week">Past Week</option>
+                        <option value="month">Past Month</option>
+                        <option value="year">Past Year</option>
+                        <option value="all" selected>All Time</option>
+                    </select>
+                </div>
+
+                <!-- Scraping Options -->
+                <div class="config-section">
+                    <h3>Scraping Options</h3>
+                    <div class="input-group">
+                        <label>Post Limit</label>
+                        <input type="number" id="limit" min="1" max="1000" value="25" class="input-field">
+                    </div>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="fetch-comments" checked>
+                        <span>Include comments and replies</span>
+                    </label>
+                </div>
+
+                <!-- Output Format -->
+                <div class="config-section">
+                    <h3>Output Format</h3>
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" name="output-format" value="html" checked>
+                            <span>HTML</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="output-format" value="json">
+                            <span>JSON</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="output-format" value="txt">
+                            <span>Text</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Advanced Options -->
+                <div class="config-section">
+                    <details>
+                        <summary><h3 style="display: inline;">Advanced Options</h3></summary>
+                        <div class="advanced-options">
+                            <div class="input-group">
+                                <label>Min Score</label>
+                                <input type="number" id="min-score" placeholder="0" class="input-field">
+                            </div>
+                            <div class="input-group">
+                                <label>Min Comments</label>
+                                <input type="number" id="min-comments" placeholder="0" class="input-field">
+                            </div>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="include-deleted">
+                                <span>Include deleted/removed content</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="save-images">
+                                <span>Download embedded images</span>
+                            </label>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button id="test-btn" class="btn btn-secondary">
+                        Test Config
+                    </button>
+                    <button id="start-btn" class="btn btn-primary">
+                        Start Extraction
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status Panel -->
+            <div class="status-panel">
+                <h2>Status</h2>
+                
+                <!-- Test Results -->
+                <div id="test-results" class="status-section" style="display: none;">
+                    <h3>Test Results</h3>
+                    <div class="test-content"></div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div id="progress-section" class="status-section" style="display: none;">
+                    <h3>Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-bar"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="progress-text">0 / 0</span>
+                        <span id="progress-percentage">0%</span>
+                    </div>
+                    <div id="current-task" class="current-task"></div>
+                </div>
+
+                <!-- Statistics -->
+                <div id="stats-section" class="status-section" style="display: none;">
+                    <h3>Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat">
+                            <span class="stat-label">Posts Fetched</span>
+                            <span class="stat-value" id="stat-posts">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Comments Fetched</span>
+                            <span class="stat-value" id="stat-comments">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Failed</span>
+                            <span class="stat-value" id="stat-failed">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Time Elapsed</span>
+                            <span class="stat-value" id="stat-time">0s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Log Messages -->
+                <div id="log-section" class="status-section">
+                    <h3>Activity Log</h3>
+                    <div id="log-messages" class="log-container">
+                        <div class="log-entry">Ready to start scraping</div>
+                    </div>
+                </div>
+
+                <!-- Download Section -->
+                <div id="download-section" class="status-section" style="display: none;">
+                    <h3>Complete</h3>
+                    <button id="download-btn" class="btn btn-success btn-large">
+                        Download Results (ZIP)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Presets Section -->
+        <div class="presets-section">
+            <h3>Presets</h3>
+            <div class="preset-buttons">
+                <button class="preset-btn" data-preset="quick-sample">
+                    Quick Sample
+                </button>
+                <button class="preset-btn" data-preset="top-posts">
+                    Top Posts
+                </button>
+                <button class="preset-btn" data-preset="full-archive">
+                    Full Archive
+                </button>
+                <button class="preset-btn" data-preset="search-mode">
+                    Search Mode
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

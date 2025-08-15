@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+env/
+.env
+
+# Logs
+*.log
+YARS.log
+
+# Output directories
+scraper_output/
+kryptosk4_*/
+*.zip
+
+# Test files
+test_*.json
+demo_*.json
+*.csv
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archives
+archived_scripts/

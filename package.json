@@ -1,0 +1,29 @@
+{
+  "name": "reddit-scraper-app",
+  "version": "1.0.0",
+  "description": "Reddit Scraper with React and Node.js",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node start-dev.js",
+    "dev:old": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "node server.js",
+    "server:watch": "nodemon server.js",
+    "client": "cd client && npm start",
+    "install-all": "npm install && cd client && npm install",
+    "build": "cd client && npm run build",
+    "start": "node server.js",
+    "ttft:test": "node tools/ttft-test.js"
+  },
+  "dependencies": {
+    "child_process": "^1.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "openai": "^5.12.2",
+    "undici": "^7.13.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "nodemon": "^3.0.1"
+  }
+}

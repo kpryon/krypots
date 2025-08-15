@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Test - No Extensions</title>
+</head>
+<body>
+    <h1>Simple API Test</h1>
+    <p>Open this in an incognito/private window to avoid extension conflicts</p>
+    
+    <h2>Test Results:</h2>
+    <div id="results" style="border: 1px solid #ccc; padding: 10px; min-height: 100px;"></div>
+    
+    <br>
+    <button onclick="testBasicFetch()">Test Basic Fetch</button>
+    <button onclick="testAIStatus()">Test AI Status</button>
+    <button onclick="testAIChat()">Test AI Chat</button>
+    
+    <script>
+        const results = document.getElementById('results');
+        
+        function log(message) {
+            results.innerHTML += message + '<br>';
+            console.log(message);
+        }
+        
+        function testBasicFetch() {
+            log('Testing basic fetch...');
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    log('Success: ' + JSON.stringify(data));
+                })
+                .catch(error => {
+                    log('Error: ' + error);
+                });
+        }
+        
+        function testAIStatus() {
+            log('Testing AI status...');
+            fetch('/api/ai/status')
+                .then(response => response.json())
+                .then(data => {
+                    log('AI Status: ' + JSON.stringify(data));
+                })
+                .catch(error => {
+                    log('Error: ' + error);
+                });
+        }
+        
+        function testAIChat() {
+            log('Testing AI chat...');
+            fetch('/api/ai/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    query: 'Test query',
+                    session_id: 'test'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    log('Chat response received: ' + data.answer.substring(0, 100) + '...');
+                } else {
+                    log('Chat error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                log('Error: ' + error);
+            });
+        }
+        
+        // Check for extension conflicts
+        window.addEventListener('load', () => {
+            // Check if any common extensions are injecting scripts
+            if (window.chrome && window.chrome.runtime && window.chrome.runtime.id) {
+                log('Warning: Running in a Chrome extension context. Try incognito mode.');
+            }
+            
+            // Log any errors
+            window.addEventListener('error', (e) => {
+                log('Window error: ' + e.message);
+            });
+            
+            // Log unhandled promise rejections
+            window.addEventListener('unhandledrejection', (e) => {
+                log('Unhandled promise rejection: ' + e.reason);
+            });
+        });
+    </script>
+</body>
+</html>
